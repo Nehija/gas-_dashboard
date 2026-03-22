@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gas Leak Dashboard</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+
+  <style>
+    body { font-family: Arial; text-align: center; background: #111; color: white; }
+    .card { padding: 20px; margin: 20px; border-radius: 10px; background: #222; }
+    .safe { color: lime; }
+    .danger { color: red; }
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 Gas Leak Monitoring Dashboard</h1>
+
+<div class="card">
+  <h2 id="status">Status</h2>
+  <p>Gas: <span id="gas"></span></p>
+  <p>Temp: <span id="temp"></span></p>
+  <p>Humidity: <span id="hum"></span></p>
+  <p>Time: <span id="time"></span></p>
+</div>
+
+<script>
+  // 🔥 YOUR FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    databaseURL: "YOUR_DATABASE_URL"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const ref = db.ref("GasData");
+
+  ref.on("value", (snapshot) => {
+    const data = snapshot.val();
+
+    document.getElementById("gas").innerText = data.gas;
+    document.getElementById("temp").innerText = data.temperature;
+    document.getElementById("hum").innerText = data.humidity;
+    document.getElementById("time").innerText = data.time;
+
+    if (data.status === "LEAK") {
+      document.getElementById("status").innerText = "🚨 GAS LEAK";
+      document.getElementById("status").className = "danger";
+    } else {
+      document.getElementById("status").innerText = "✅ SAFE";
+      document.getElementById("status").className = "safe";
+    }
+  });
+</script>
+
+</body>
+</html>
+
+
+
